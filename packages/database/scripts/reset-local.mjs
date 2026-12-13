@@ -5,8 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'migrations');
 const base = process.env.WEDO_PG_ADMIN ?? 'postgres://wedo:wedo@localhost:5432/postgres';
-const dbName = process.env.WEDO_TEST_DB ?? 'wedo_test';
-export async function resetDb() {
+export async function resetDb(dbName = process.env.WEDO_TEST_DB ?? 'wedo_test') {
   const admin = new pg.Client({ connectionString: base });
   await admin.connect();
   await admin.query(`drop database if exists ${dbName} with (force)`);

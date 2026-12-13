@@ -11,7 +11,7 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const tokenA = randomBytes(32).toString('base64url');
 
 beforeAll(async () => {
-  pool = await setup();
+  pool = await setup('wedo_test');
   [groom, bride, mom, viewer, stranger] = await Promise.all(['+972500000001', '+972500000002', '+972500000003', '+972500000004', '+972500000005'].map((p) => mkUser(pool, p)));
   wsA = await as(pool, { role: 'authenticated', uid: groom }, async (c) => (await c.query(`select create_workspace('נועה ואור','groom','groom') id`)).rows[0].id);
   wsB = await as(pool, { role: 'authenticated', uid: stranger }, async (c) => (await c.query(`select create_workspace('חתונה אחרת') id`)).rows[0].id);

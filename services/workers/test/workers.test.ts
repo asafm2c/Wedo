@@ -3,7 +3,6 @@ import pg from 'pg';
 import { DEFAULT_INVITE_TEMPLATE } from '@wedo/shared';
 import { MockProvider, launchInviteCampaign, previewInviteCampaign, workerTick, scheduleReminders, handleWebhook, simulateCall, issueToken, type Deps } from '../src/index.js';
 
-process.env.WEDO_TEST_DB = 'wedo_workers_test';
 let db: pg.Pool;
 let sms: MockProvider, wa: MockProvider, deps: Deps;
 let ws: string, ev: string, owner: string;
@@ -23,7 +22,7 @@ async function addGroup(name: string, phone: string, consent: 'attested' | 'gran
 beforeAll(async () => {
   // @ts-ignore
   const { resetDb } = await import('../../../packages/database/scripts/reset-local.mjs');
-  db = new pg.Pool({ connectionString: await resetDb(), max: 6 });
+  db = new pg.Pool({ connectionString: await resetDb('wedo_workers_test'), max: 6 });
   owner = (await db.query(`insert into auth.users(phone) values ('+972500000001') returning id`)).rows[0].id;
   ws = (await db.query(`insert into wedding_workspaces(name, created_by) values ('t',$1) returning id`, [owner])).rows[0].id;
   await db.query(`insert into workspace_members(workspace_id,user_id,role) values ($1,$2,'OWNER')`, [ws, owner]);

@@ -16,6 +16,8 @@ export interface ExistingGuestPhone {
   addedBy: string;
   /** true when the guest record was edited manually; merges must not overwrite it. */
   manuallyEdited?: boolean;
+  /** Restricted members (e.g. CONTRIBUTOR) are told a number exists but not whose it is. */
+  nameHidden?: boolean;
 }
 
 export type PreviewRow =
@@ -63,7 +65,8 @@ export function buildImportPreview(incoming: IncomingContact[], existing: Existi
     seenInBatch.set(p.e164, contact.localId);
     const matches = byPhone.get(p.e164);
     if (matches?.length) {
-      const nameConflict = !matches.some((m) => normName(m.displayName) === normName(contact.displayName));
+      // A hidden name can't be compared: treat it as "already on the list" (link), the couple can split later.
+      const nameConflict = !matches.some((m) => m.nameHidden || normName(m.displayName) === normName(contact.displayName));
       rows.push({ kind: 'existing_match', contact, e164: p.e164, matches, nameConflict });
       counts.existingMatch++;
       if (nameConflict) counts.conflicts++;

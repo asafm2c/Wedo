@@ -12,5 +12,8 @@
     "@types/pg": "^8.23.1",
     "pg": "^8.23.1",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@wedo/shared": "workspace:*"
   }
 }

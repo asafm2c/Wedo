@@ -92,6 +92,10 @@ importers:
         version: 5.9.3
 
   packages/database:
+    dependencies:
+      '@wedo/shared':
+        specifier: workspace:*
+        version: link:../shared
     devDependencies:
       '@types/node':
         specifier: ^26.6.12

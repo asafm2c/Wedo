@@ -2,8 +2,8 @@ import pg from 'pg';
 // @ts-ignore
 import { resetDb } from '../scripts/reset-local.mjs';
 
-export async function setup() {
-  const url: string = await resetDb();
+export async function setup(dbName: string) {
+  const url: string = await resetDb(dbName);
   const pool = new pg.Pool({ connectionString: url, max: 8 });
   return pool;
 }
