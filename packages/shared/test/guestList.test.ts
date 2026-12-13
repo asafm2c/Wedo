@@ -20,7 +20,7 @@ describe('guest list query', () => {
   it('searches by name parts in any order, and by phone in local or intl form', () => {
     expect(ids(queryGuests(idx, { text: 'כהן משפחת' }))).toEqual(['1']);
     expect(ids(queryGuests(idx, { text: '055-512' }))).toEqual(['1']);
-    expect(ids(queryGuests(idx, { text: '+97252111' }))).toEqual(['2']);
+    expect(ids(queryGuests(idx, { text: '+9725551111' }))).toEqual(['2']);
     expect(ids(queryGuests(idx, { text: '12' }))).toEqual([]); // too short to be a phone, no name match
   });
   it('separates delivery status from RSVP status', () => {
