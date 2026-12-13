@@ -178,3 +178,26 @@ describe('AI voice (simulated)', () => {
     expect((await db.query(`select status from jobs where kind='ai_call'`)).rows[0].status).toBe('cancelled');
   });
 });
+
+describe('export (TEST 22 + Phase 16)', () => {
+  const asUser = async <T,>(uid: string, fn: (c: pg.PoolClient) => Promise<T>) => {
+    const c = await db.connect();
+    try { await c.query('begin'); await c.query(`select set_config('request.jwt.claim.sub',$1,true)`, [uid]); await c.query('set local role authenticated'); const r = await fn(c); await c.query('commit'); return r; }
+    catch (e) { await c.query('rollback'); throw e; } finally { c.release(); }
+  };
+  it('owner exports CSV with BOM; venue report has no phones', async () => {
+    const { exportGuests } = await import('../src/export.js');
+    const all = await asUser(owner, (c) => exportGuests(c, ws, ev, 'all'));
+    expect(all.startsWith('﻿')).toBe(true);
+    expect(all).toContain('+97252');
+    const venue = await asUser(owner, (c) => exportGuests(c, ws, ev, 'venue'));
+    expect(venue).not.toContain('+972');
+    expect(venue.split('\r\n')[0]).toContain('מבוגרים');
+  });
+  it('viewer without export capability is refused', async () => {
+    const { exportGuests } = await import('../src/export.js');
+    const v = (await db.query(`insert into auth.users(phone) values ('+972500000077') returning id`)).rows[0].id;
+    await db.query(`insert into workspace_members(workspace_id,user_id,role) values ($1,$2,'VIEWER')`, [ws, v]);
+    await expect(asUser(v, (c) => exportGuests(c, ws, ev, 'all'))).rejects.toThrow('forbidden');
+  });
+});

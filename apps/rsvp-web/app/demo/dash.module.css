@@ -1,0 +1,50 @@
+.page { max-width: 480px; margin: 0 auto; padding: 28px 18px 48px; display: flex; flex-direction: column; gap: 16px; }
+.hero { text-align: center; padding: 8px 0 4px; }
+.eyebrow { margin: 0; color: var(--gold-deep); font-size: 13px; letter-spacing: .08em; }
+.title { font-family: var(--serif); font-weight: 500; font-size: 36px; margin: 4px 0; }
+.title span { color: var(--gold); font-style: italic; font-size: .7em; }
+.live { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 12px; }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); }
+.pulse i { animation: ping .9s ease; }
+.headline { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px; background: var(--warm-white); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); }
+.big { display: flex; flex-direction: column; }
+.bigNum { font-family: var(--serif); font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
+.bigLabel { font-size: 16px; font-weight: 500; margin-top: 4px; }
+.sub { font-size: 13px; color: var(--muted); }
+.ringWrap { position: relative; width: 130px; height: 130px; }
+.ring { width: 100%; height: 100%; }
+.ring circle { transition: stroke-dasharray .8s cubic-bezier(.2,.7,.2,1), stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1); }
+.ringCenter { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ringCenter strong { font-size: 24px; font-weight: 500; }
+.ringCenter span { font-size: 12px; color: var(--muted); }
+.explain { margin: 0; text-align: center; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.explain b { color: var(--charcoal); font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tile { background: var(--warm-white); border: 1px solid var(--line); border-radius: 18px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tile strong { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tile span { font-size: 12px; }
+.tile small { font-size: 10px; color: var(--muted); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.panel { background: var(--warm-white); border: 1px solid var(--line); border-radius: 22px; padding: 18px; }
+.panel h2 { font-size: 14px; font-weight: 500; color: var(--muted); margin: 0 0 12px; }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 110px; direction: ltr; }
+.bars div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.bars i { width: 100%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--gold), var(--champagne)); min-height: 3px; transition: height .6s; }
+.bars span { font-size: 9px; color: var(--muted); }
+.twoCol { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.split { display: flex; justify-content: space-around; text-align: center; }
+.split div { display: flex; flex-direction: column; }
+.split strong { font-family: var(--serif); font-size: 28px; font-weight: 500; }
+.split span { font-size: 12px; color: var(--muted); }
+.auto { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+.auto li { display: flex; justify-content: space-between; gap: 6px; }
+.auto b { font-weight: 500; }
+.running { color: var(--sage); } .stopped { color: var(--danger); }
+.recent { list-style: none; margin: 0; padding: 0; }
+.recent li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.recent li:first-child { border-top: 0; }
+.rname { flex: 1; } .rmeta { color: var(--muted); font-size: 13px; }
+.skeleton { height: 140px; border-radius: 24px; background: linear-gradient(90deg, var(--line), var(--warm-white), var(--line)); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+.demoNote { text-align: center; color: var(--muted); font-size: 11px; margin: 0; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(138,154,123,.7); } 100% { box-shadow: 0 0 0 10px rgba(138,154,123,0); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
