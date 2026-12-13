@@ -21,6 +21,13 @@ Last updated: 2026-12-13 (session 3)
 - Header "טרם ענו" = invited and pending (same as the chip); not-yet-invited is its own chip.
 - Counts now: shared 65, db 50, workers 18; E2E: rsvp-flow, mobile-import-flow, mobile-guest-list.
 
+## Session 3b (2026-12-13): RSVP by reply + direction change
+- Owner decision: build the whole product against mock providers until only the provider swap remains. Ordered plan: TASKS.md "Path to ready on mocks" (R-01…R-15). Start with R-01.
+- `shared/inboundRsvp.ts` decides (buttons / Hebrew text / count); `workers/webhooks.ts` resolves the household (message context first; same phone on several households without context → flagged, never guessed), writes via `rsvp_submit_inbound` (0006), queues a `reply` message (capped 6/day per household, blocked by opt-out and kill switch, not counted as a contact attempt).
+- Known design issue, not fixed: every reminder rotates the RSVP token, so the link in the original invitation stops working after a reminder is sent.
+- docs/FEATURE_INSPIRATION.md: competitor feature ideas from search snippets only (sites could not be fetched).
+- Counts: shared 92, db 50, workers 36.
+
 ## Simulated / mocked
 WhatsApp, SMS (MockProvider), AI voice (deterministic Hebrew classifier, not ASR/LLM), auth (local `auth.uid()` shim), realtime (pg LISTEN/SSE instead of Supabase Realtime).
 

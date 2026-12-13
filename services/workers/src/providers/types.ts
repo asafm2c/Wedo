@@ -6,6 +6,8 @@ export interface SendRequest {
   /** Provider-side idempotency key (passed through where the provider supports it). */
   idempotencyKey: string;
   mediaUrl?: string;
+  /** Quick-reply buttons (WhatsApp: max 3). Channels without buttons ignore them; the body must stand on its own. */
+  buttons?: { id: string; title: string }[];
 }
 
 export type SendResult =

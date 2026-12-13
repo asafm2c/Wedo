@@ -4,9 +4,9 @@ Run: `pnpm -r --workspace-concurrency=1 --if-present test` (needs local Postgres
 
 | Suite | Count | What |
 |---|---|---|
-| packages/shared | 65 | phone formats, dedup 500/700/150-overlap, merge, RSVP rules, tokens, permissions, reminders (48h, Shabbat, DST 2027-03-26, date change), eligibility, templates, CSV, stats, swipe deck (1,000 contacts), voice gateway, import parsers/plan, guest-list query/filters/counts (Hebrew search) |
+| packages/shared | 92 | phone formats, dedup 500/700/150-overlap, merge, RSVP rules, tokens, permissions, reminders (48h, Shabbat, DST 2027-03-26, date change), eligibility, templates, CSV, stats, swipe deck (1,000 contacts), voice gateway, import parsers/plan, guest-list query/filters/counts (Hebrew search), inbound reply parsing (buttons, Hebrew free text, counts, refusals, injection) |
 | packages/database | 50 | real Postgres: guest_list_v visibility per role, set_rsvp_manual (version conflict, quota, history, job cancel), bulk category all-or-nothing, remove_guests (token revoke); import 500+700/150-shared via commit_import, idempotent/concurrent retries, tamper attempts, contributor privacy; RLS isolation, scoped roles, RSVP functions, queue leases/SKIP LOCKED, idempotency, kill switch, deletion |
-| services/workers | 18 | campaign preview/launch, retries, exactly-once, webhooks, reminders race, opt-out, DLQ, simulated Hebrew calls, budget stop, export permissions |
+| services/workers | 36 | campaign preview/launch, retries, exactly-once, webhooks, reminders race, opt-out, DLQ, simulated Hebrew calls, budget stop, export permissions; RSVP by reply (buttons → count → saved, change of answer, quota, shared phone, duplicate webhook, opt-out, loop cap, kill switch, closing time, role lock-down) |
 | tests/e2e/rsvp-flow.mjs | 1 flow | two browser contexts: guest RSVPs 3 → dashboard +3 live → changes to decline → −3; dark mode; reload |
 | tests/e2e/mobile-import-flow.cjs | 1 flow | Expo web build: swipe → review (1 new / 1 existing / 1 conflict blocks save) → resolve → commit (now entered from the list via "+ הוספה") |
 | tests/e2e/mobile-guest-list.cjs | 1 flow | Expo web build: chip count = results, Hebrew search, manual RSVP in sheet, long-press bulk category + category filter, remove, import → back to list with +2 |

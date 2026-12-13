@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import { checkEligibility, decideNextReminder, renderTemplate, DEFAULT_REMINDER_SETTINGS, type Channel, type ReminderSettings, maskPhone } from '@wedo/shared';
+import { checkEligibility, decideNextReminder, renderTemplate, RSVP_BUTTONS, DEFAULT_REMINDER_SETTINGS, type Channel, type ReminderSettings, maskPhone } from '@wedo/shared';
 import { generateRsvpToken } from '@wedo/shared/server';
 import type { Db } from './db.js';
 import type { MessagingProvider } from './providers/types.js';
@@ -89,9 +89,9 @@ export async function launchInviteCampaign(d: Deps, args: { eventId: string; cha
     const body = renderTemplate(args.template, vars(ev, g.display_name, `${d.rsvpBaseUrl}/r/${token}`));
     const key = `invite:${g.id}:${camp}`;
     const m = await d.db.query(
-      `insert into messages(workspace_id,group_id,campaign_id,kind,channel,to_e164,body,idempotency_key) values ($1,$2,$3,'invite',$4,$5,$6,$7)
+      `insert into messages(workspace_id,group_id,campaign_id,kind,channel,to_e164,body,idempotency_key,buttons) values ($1,$2,$3,'invite',$4,$5,$6,$7,$8)
        on conflict (idempotency_key) do nothing returning id`,
-      [ev.workspace_id, g.id, camp, args.channel, e164, body, key],
+      [ev.workspace_id, g.id, camp, args.channel, e164, body, key, buttonsFor(args.channel)],
     );
     if (!m.rows[0]) continue;
     await d.db.query(`insert into jobs(workspace_id, kind, payload, dedupe_key) values ($1,'send_message',$2,$3) on conflict (dedupe_key) do nothing`,
@@ -127,6 +127,9 @@ export async function scheduleReminders(d: Deps, eventId: string, settings: Remi
   return scheduled;
 }
 
+/** Guests can answer by tapping a button on WhatsApp; SMS has no buttons (they reply with text or use the link). */
+const buttonsFor = (channel: Channel) => (channel === 'whatsapp' ? JSON.stringify(RSVP_BUTTONS) : null);
+
 const BACKOFF_SEC = [30, 120, 600, 1800, 3600];
 
 export class PermanentError extends Error {}
@@ -149,7 +152,11 @@ async function sendMessageJob(d: Deps, messageId: string) {
   if (m.status !== 'queued') return 'already_processed'; // idempotent on replay (TEST 11)
   if (await killSwitchOn(d, m.workspace_id)) { await d.db.query(`update messages set status='failed', error='automations_stopped' where id=$1`, [m.id]); return 'stopped'; }
   // Re-check eligibility right before sending (consent/opt-out may have changed since campaign launch).
-  const { eligibility } = await loadEligibility(d.db, m.workspace_id, m.group_id, m.channel);
+  // A reply answers a message the guest just sent us (provider service window), so it needs no prior opt-in — but an opt-out still blocks it.
+  const eligibility = m.kind === 'reply'
+    ? ((await d.db.query(`select 1 from opt_outs where workspace_id=$1 and e164=$2 and (channel is null or channel=$3)`, [m.workspace_id, m.to_e164, m.channel])).rowCount
+        ? { eligible: false as const, reason: 'opted_out' } : { eligible: true as const })
+    : (await loadEligibility(d.db, m.workspace_id, m.group_id, m.channel)).eligibility;
   if (!eligibility.eligible) { await d.db.query(`update messages set status='failed', error=$2 where id=$1`, [m.id, eligibility.reason]); return 'ineligible'; }
   if (m.kind === 'reminder') {
     const g = (await d.db.query(`select rsvp_status from guest_groups where id=$1`, [m.group_id])).rows[0];
@@ -157,7 +164,7 @@ async function sendMessageJob(d: Deps, messageId: string) {
   }
   const provider = d.providers[m.channel as Channel];
   if (!provider) throw new PermanentError('no_provider');
-  const res = await provider.send({ to: m.to_e164, body: m.body, idempotencyKey: m.idempotency_key });
+  const res = await provider.send({ to: m.to_e164, body: m.body, idempotencyKey: m.idempotency_key, ...(m.buttons ? { buttons: m.buttons } : {}) });
   const attempt = (await d.db.query(`select count(*)::int n from message_attempts where message_id=$1`, [m.id])).rows[0].n + 1;
   await d.db.query(`insert into message_attempts(message_id, attempt, outcome, error) values ($1,$2,$3,$4)`, [m.id, attempt, res.ok ? 'sent' : 'error', res.ok ? null : res.error]);
   if (!res.ok) {
@@ -167,6 +174,7 @@ async function sendMessageJob(d: Deps, messageId: string) {
     return 'failed';
   }
   await d.db.query(`update messages set status='sent', provider=$2, provider_message_id=$3, cost_agorot=$4, updated_at=now() where id=$1`, [m.id, provider.name, res.providerMessageId, res.costAgorot]);
+  if (m.kind === 'reply') return 'sent'; // answering the guest is not a contact attempt and must not delay reminders
   await d.db.query(
     `update guest_groups set last_contact_at = now(), contact_attempts = contact_attempts + 1,
        invitation_status = case when $2 = 'invite' then 'sent'::delivery_status else invitation_status end,
@@ -192,9 +200,9 @@ async function sendReminderJob(d: Deps, p: { group_id: string; event_id: string;
   const body = renderTemplate(template, vars(ev, g.display_name, `${d.rsvpBaseUrl}/r/${token}`));
   const key = `reminder:${g.id}:${p.n}`;
   const m = await d.db.query(
-    `insert into messages(workspace_id,group_id,kind,channel,to_e164,body,idempotency_key) values ($1,$2,'reminder',$3,$4,$5,$6)
+    `insert into messages(workspace_id,group_id,kind,channel,to_e164,body,idempotency_key,buttons) values ($1,$2,'reminder',$3,$4,$5,$6,$7)
      on conflict (idempotency_key) do update set idempotency_key = excluded.idempotency_key returning id`,
-    [g.ws, g.id, channel, e164, body, key]);
+    [g.ws, g.id, channel, e164, body, key, buttonsFor(channel)]);
   return sendMessageJob(d, m.rows[0].id);
 }
 
