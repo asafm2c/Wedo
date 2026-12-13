@@ -7,3 +7,4 @@ dist
 *.log
 .expo
 coverage
+apps/mobile/preview/

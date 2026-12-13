@@ -23,9 +23,9 @@ export function SwipeScreen({ contacts, onContinue }: { contacts: DeckContact[];
 
   // resume from where the user stopped
   useEffect(() => {
-    AsyncStorage.getItem(STORE_KEY).then((raw) => { if (raw) setDeck(createDeck(contacts.map((c) => c.key), JSON.parse(raw))); });
+    AsyncStorage.getItem(STORE_KEY).then((raw) => { if (raw) setDeck(createDeck(contacts.map((c) => c.key), JSON.parse(raw))); }).catch(() => {}); // storage may be unavailable (sandboxed web)
   }, [contacts]);
-  useEffect(() => { AsyncStorage.setItem(STORE_KEY, JSON.stringify({ decisions: deck.decisions, history: deck.history })); }, [deck]);
+  useEffect(() => { AsyncStorage.setItem(STORE_KEY, JSON.stringify({ decisions: deck.decisions, history: deck.history })).catch(() => {}); }, [deck]);
 
   const current = byKey.get(deck.order[deck.cursor] ?? '');
   const p = progress(deck);
@@ -94,7 +94,8 @@ export function SwipeScreen({ contacts, onContinue }: { contacts: DeckContact[];
           </Animated.View>
         ) : (
           <View style={st.empty}><Text style={st.emptyTitle}>כל הכבוד ✨</Text><Text style={st.muted}>{p.invited} אנשי קשר נבחרו להזמנה. {p.later ? `${p.later} ממתינים להחלטה.` : ''}</Text>
-            {p.invited > 0 && <Pressable onPress={continueToReview} style={[st.next, { marginTop: 10 }]}><Text style={st.nextText}>לסקירה ושמירה</Text></Pressable>}</View>
+            {p.invited > 0 && <Pressable onPress={continueToReview} style={[st.next, { marginTop: 10 }]}><Text style={st.nextText}>לסקירה ושמירה</Text></Pressable>}
+            <Pressable onPress={() => setDeck(createDeck(contacts.map((c) => c.key)))} style={{ marginTop: 6, padding: 8 }}><Text style={{ color: colors.goldDeep }}>להתחיל מחדש</Text></Pressable></View>
         )}
       </View>
 
