@@ -8,7 +8,7 @@ const [url = 'http://localhost:3200/', shots = __dirname + '/../../docs/screensh
   const p = await (await b.newContext({ ...devices['iPhone 13'], locale: 'he-IL' })).newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const assert = (c, m) => { if (!c) throw new Error(m); };
-  await p.goto(url); await p.waitForSelector('text=מי מוזמן?');
+  await p.goto(url); await p.getByLabel('הוספה מאנשי קשר').click(); await p.waitForSelector('text=מי מוזמן?');
   const press = async (label) => { await p.getByLabel(label, { exact: true }).click(); await p.waitForTimeout(350); };
   await press('הזמנה');   // דנה לוי  → partner has this number as "משפחת לוי" → conflict
   await press('דילוג');   // יוסי מזרחי

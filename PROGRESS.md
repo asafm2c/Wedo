@@ -1,5 +1,5 @@
 # PROGRESS — read this first in a new session
-Last updated: 2026-12-13 (session 1)
+Last updated: 2026-12-13 (session 3)
 
 ## What exists and is verified
 - **Domain core** `packages/shared` — 50 tests pass.
@@ -15,6 +15,12 @@ Last updated: 2026-12-13 (session 1)
 - Mobile: Swipe → "המשך (N)" → ImportReviewScreen → commit. Uses `src/api/memory.ts` until Supabase exists; `src/api/supabase.ts` is written but untested.
 - Decision: hidden-name matches default to link (restricted members can't judge); couple can split later. Split/unmerge UI does not exist yet.
 
+## Session 3 (2026-12-13): guest list (M-04)
+- shared `guestList.ts`: query/filter/sort/status counts, Hebrew-folded search. DB `0005_guest_list.sql`: `guest_list_v` (security_invoker, so RLS applies), `set_rsvp_manual` (optimistic version check, quota, history via='manual', cancels pending reminder jobs), `set_group_category` (all-or-nothing), `remove_guests` (soft delete, revokes tokens, cancels jobs).
+- Mobile: App opens on the guest list with a tab bar (only "מוזמנים" is built; others are placeholders). "+ הוספה" → swipe → review → back to list. In-memory backend `src/api/memoryStore.ts` (348 synthetic guests) shared by list and import; `src/api/memory.ts` removed.
+- Header "טרם ענו" = invited and pending (same as the chip); not-yet-invited is its own chip.
+- Counts now: shared 65, db 50, workers 18; E2E: rsvp-flow, mobile-import-flow, mobile-guest-list.
+
 ## Simulated / mocked
 WhatsApp, SMS (MockProvider), AI voice (deterministic Hebrew classifier, not ASR/LLM), auth (local `auth.uid()` shim), realtime (pg LISTEN/SSE instead of Supabase Realtime).
 
@@ -22,12 +28,11 @@ WhatsApp, SMS (MockProvider), AI voice (deterministic Hebrew classifier, not ASR
 Supabase project · Meta WhatsApp Business account + verified number + approved templates · Israeli SMS provider · Voice AI vendor (ElevenLabs/Vapi/Retell trial) + Israeli caller ID · Apple Developer + Google Play · Expo EAS · domain.
 
 ## Next tasks (in order)
-1. Git remote — this repo exists only in an ephemeral container (see "Handover" below).
-2. F-04 Supabase + SEC-01 OTP → M-01 mobile navigation, create/join wedding.
-3. M-05 file/paste import UI; guest split/unmerge.
-4. M-04 guest list; dashboard in mobile (port /demo).
-5. W-02 invitation studio.
-6. V-01 voice vendor bake-off (needs owner approval).
+1. F-04 Supabase + SEC-01 OTP → M-01 create/join wedding; implement `GuestApi` over Supabase (view + RPCs from 0005) and swap out memoryStore.
+2. M-05 file/paste import UI; guest split/unmerge; add-single-guest form.
+3. Mobile home/dashboard tab (port /demo).
+4. W-02 invitation studio.
+5. V-01 voice vendor bake-off (needs owner approval).
 
 ## Handover
 - Local DB: `pg_ctlcluster 16 main start`; role wedo/wedo; `WEDO_TEST_DB=wedo_demo node packages/database/scripts/reset-local.mjs`; seed via `services/workers/src/seed.ts`.

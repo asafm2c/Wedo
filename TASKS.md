@@ -11,8 +11,9 @@ Agent names are role labels; only one real subagent (research) ran in this sessi
 | M-01 | Expo navigation (5 tabs), auth screens, create/join wedding | SEC-01 | flows work on iOS+Android dev builds | detox/maestro | TODO | NOAH |
 | M-02 | Swipe screen | F-03 | drag/buttons/undo/resume; 1,000 contacts smooth on device | deck tests + web drag | PARTIAL (web-verified only) | NOAH/LUNA |
 | M-03 | Import commit: swipe → preview → merge decisions → commit_import | F-03 | TEST 01-03/21 end-to-end; idempotent retry; no sends | db import 12 + shared + mobile web E2E | PARTIAL — logic + DB + UI verified; runs against in-memory backend in the app until F-04; not on a real device | NOAH/MAYA |
+| Q-01 | Move fixture phones in packages/database/tests/db.test.ts + import.test.ts to the +97255 5xxxxxx demo range (CLAUDE.md rule; e.g. +972501234567 may be a real number) | — | grep finds no +97250/52/54 in tests | existing suites | TODO | — |
 | M-05 | CSV / Excel / VCF / paste import UI (parsers for paste+CSV done) | M-03 | file picker → same review screen | e2e | TODO | NOAH |
-| M-04 | Guest list screen + filters + bulk actions | M-01 | spec Phase 6 | e2e | TODO | NOAH |
+| M-04 | Guest list screen + filters + bulk actions | M-01 | spec Phase 6 | shared guestList 7 + db guestList 7 + mobile-guest-list E2E | PARTIAL — list/search/status+side+category filters/sort/manual RSVP/bulk category/remove verified on web build with in-memory backend; DB functions verified; not wired to Supabase (F-04), not on a real device | NOAH |
 | W-01 | RSVP website | F-02 | guest RSVP + change + live dashboard | e2e flow | DONE (local) | LUNA |
 | W-02 | Invitation studio + 20 templates + image/PDF import | M-01 | spec Phase 7 | visual | TODO | LUNA |
 | C-01 | Queue, campaigns, reminders, webhooks (mock) | F-02 | TESTs 09-13,18,20,21 | workers 18 | DONE | LEO |

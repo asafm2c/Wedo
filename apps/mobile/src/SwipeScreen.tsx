@@ -15,7 +15,7 @@ function haptic(kind: SwipeDecision) {
   else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 }
 
-export function SwipeScreen({ contacts, onContinue }: { contacts: DeckContact[]; onContinue: (invited: DeckContact[]) => void }) {
+export function SwipeScreen({ contacts, onContinue, onClose }: { contacts: DeckContact[]; onContinue: (invited: DeckContact[]) => void; onClose?: () => void }) {
   const byKey = useMemo(() => new Map(contacts.map((c) => [c.key, c])), [contacts]);
   const [deck, setDeck] = useState<DeckState>(() => createDeck(contacts.map((c) => c.key)));
   const { width } = useWindowDimensions();
@@ -66,6 +66,7 @@ export function SwipeScreen({ contacts, onContinue }: { contacts: DeckContact[];
   return (
     <View style={st.root}>
       <View style={st.header}>
+        {onClose && <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="סגירה" style={st.close}><Text style={st.closeText}>✕ סגירה</Text></Pressable>}
         <View style={st.titleRow}>
           <Text style={st.title}>מי מוזמן?</Text>
           {p.invited > 0 && (
@@ -136,6 +137,8 @@ function RoundButton({ label, glyph, color, onPress, small }: { label: string; g
 const st = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.ivory, paddingTop: 18 },
   header: { paddingHorizontal: 24, gap: 6 },
+  close: { alignSelf: 'flex-end', paddingVertical: 4 },
+  closeText: { color: colors.goldDeep, fontSize: 15 },
   titleRow: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
   next: { backgroundColor: colors.charcoal, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999 },
   nextText: { color: colors.warmWhite, fontSize: 14 },
