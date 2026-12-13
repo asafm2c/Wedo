@@ -10,7 +10,8 @@ Agent names are role labels; only one real subagent (research) ran in this sessi
 | SEC-01 | Phone OTP auth (Supabase) + rate limits | F-04 | two phones log in; OTP throttled | e2e | TODO | VERA |
 | M-01 | Expo navigation (5 tabs), auth screens, create/join wedding | SEC-01 | flows work on iOS+Android dev builds | detox/maestro | TODO | NOAH |
 | M-02 | Swipe screen | F-03 | drag/buttons/undo/resume; 1,000 contacts smooth on device | deck tests + web drag | PARTIAL (web-verified only) | NOAH/LUNA |
-| M-03 | Import commit: invited contacts → add_guest_group with preview/merge UI | M-01 | TEST 01-03 end-to-end on two devices | e2e | TODO | NOAH |
+| M-03 | Import commit: swipe → preview → merge decisions → commit_import | F-03 | TEST 01-03/21 end-to-end; idempotent retry; no sends | db import 12 + shared + mobile web E2E | PARTIAL — logic + DB + UI verified; runs against in-memory backend in the app until F-04; not on a real device | NOAH/MAYA |
+| M-05 | CSV / Excel / VCF / paste import UI (parsers for paste+CSV done) | M-03 | file picker → same review screen | e2e | TODO | NOAH |
 | M-04 | Guest list screen + filters + bulk actions | M-01 | spec Phase 6 | e2e | TODO | NOAH |
 | W-01 | RSVP website | F-02 | guest RSVP + change + live dashboard | e2e flow | DONE (local) | LUNA |
 | W-02 | Invitation studio + 20 templates + image/PDF import | M-01 | spec Phase 7 | visual | TODO | LUNA |

@@ -15,7 +15,7 @@ function haptic(kind: SwipeDecision) {
   else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 }
 
-export function SwipeScreen({ contacts }: { contacts: DeckContact[] }) {
+export function SwipeScreen({ contacts, onContinue }: { contacts: DeckContact[]; onContinue: (invited: DeckContact[]) => void }) {
   const byKey = useMemo(() => new Map(contacts.map((c) => [c.key, c])), [contacts]);
   const [deck, setDeck] = useState<DeckState>(() => createDeck(contacts.map((c) => c.key)));
   const { width } = useWindowDimensions();
@@ -59,12 +59,19 @@ export function SwipeScreen({ contacts }: { contacts: DeckContact[] }) {
   const laterOpacity = pos.y.interpolate({ inputRange: [-SWIPE_UP, -20], outputRange: [1, 0], extrapolate: 'clamp' });
   const nextScale = pos.x.interpolate({ inputRange: [-width, 0, width], outputRange: [1, 0.95, 1], extrapolate: 'clamp' });
 
+  const continueToReview = () => onContinue(deck.order.filter((k) => deck.decisions[k] === 'invite').map((k) => byKey.get(k)!));
+
   const upcoming = deck.order.slice(deck.cursor + 1).filter((k) => !deck.decisions[k]).slice(0, 2);
 
   return (
     <View style={st.root}>
       <View style={st.header}>
-        <Text style={st.title}>מי מוזמן?</Text>
+        <View style={st.titleRow}>
+          <Text style={st.title}>מי מוזמן?</Text>
+          {p.invited > 0 && (
+            <Pressable onPress={continueToReview} accessibilityRole="button" style={st.next}><Text style={st.nextText}>המשך ({p.invited})</Text></Pressable>
+          )}
+        </View>
         <Text style={st.subtitle}>{p.remaining > 0 ? `נשארו ${p.remaining} אנשי קשר` : 'סיימתם לעבור על כולם'} · {p.invited} הוזמנו</Text>
         <View style={st.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: p.total, now: p.done }}>
           <View style={[st.fill, { width: `${p.total ? (p.done / p.total) * 100 : 0}%` }]} />
@@ -86,7 +93,8 @@ export function SwipeScreen({ contacts }: { contacts: DeckContact[] }) {
             <CardBody c={current} />
           </Animated.View>
         ) : (
-          <View style={st.empty}><Text style={st.emptyTitle}>כל הכבוד ✨</Text><Text style={st.muted}>{p.invited} אנשי קשר נבחרו להזמנה. {p.later ? `${p.later} ממתינים להחלטה.` : ''}</Text></View>
+          <View style={st.empty}><Text style={st.emptyTitle}>כל הכבוד ✨</Text><Text style={st.muted}>{p.invited} אנשי קשר נבחרו להזמנה. {p.later ? `${p.later} ממתינים להחלטה.` : ''}</Text>
+            {p.invited > 0 && <Pressable onPress={continueToReview} style={[st.next, { marginTop: 10 }]}><Text style={st.nextText}>לסקירה ושמירה</Text></Pressable>}</View>
         )}
       </View>
 
@@ -127,6 +135,9 @@ function RoundButton({ label, glyph, color, onPress, small }: { label: string; g
 const st = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.ivory, paddingTop: 18 },
   header: { paddingHorizontal: 24, gap: 6 },
+  titleRow: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
+  next: { backgroundColor: colors.charcoal, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999 },
+  nextText: { color: colors.warmWhite, fontSize: 14 },
   title: { fontFamily: serif, fontSize: 34, color: colors.charcoal, textAlign: 'right', writingDirection: 'rtl' },
   subtitle: { fontSize: 14, color: colors.muted, textAlign: 'right', writingDirection: 'rtl' },
   track: { height: 4, borderRadius: 2, backgroundColor: colors.line, overflow: 'hidden', marginTop: 6, flexDirection: 'row-reverse' },

@@ -29,6 +29,7 @@
 - SEC-07 Crash between provider-accept and DB-commit can double-send on providers without idempotency.
 - SEC-08 Dependency scanning (`pnpm audit` / Dependabot) not in CI; no CI at all yet.
 - SEC-09 Swipe decisions keyed by contact hash must use an HMAC with a per-workspace key (column exists; not implemented).
+- SEC-10 `import_match` lets an importing member learn whether a number is already on the list (names hidden for restricted roles). A CONTRIBUTOR could probe membership by importing numbers. Mitigations TODO: rate limit + audit volume alerts.
 - Worker uses service role: every worker query must scope by id explicitly — needs a lint/test sweep.
 
 ## Legal — NOT legal advice; needs an Israeli lawyer before launch

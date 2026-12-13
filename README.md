@@ -17,7 +17,7 @@ DEMO_MODE=1 DATABASE_URL=postgres://wedo:wedo@localhost:5432/wedo_demo npx next 
 Mobile (web preview of the Swipe screen): `cd apps/mobile && npx expo start --web`. On a phone you need an Expo development build (see DEPLOYMENT.md).
 
 ## Tests
-`pnpm -r --workspace-concurrency=1 --if-present test` → 99 tests (50 domain, 31 Postgres/RLS, 18 worker integration).
+`pnpm -r --workspace-concurrency=1 --if-present test` → 119 tests (58 domain, 43 Postgres/RLS/import, 18 worker integration).
 Browser E2E: `node tests/e2e/rsvp-flow.mjs <token>` with the demo server running.
 
 Docs: ARCHITECTURE · SECURITY · TESTING · DESIGN_SYSTEM · DEPLOYMENT · COST_ANALYSIS · ROADMAP · TASKS · docs/ (research, ADRs, legal questions).

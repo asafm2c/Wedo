@@ -1,15 +1,28 @@
-import { useEffect, useState } from 'react';
-import { I18nManager, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { I18nManager, Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SwipeScreen } from './src/SwipeScreen';
-import { loadDeviceContacts, type DeckContact } from './src/contacts';
+import { ImportReviewScreen } from './src/import/ImportReviewScreen';
+import { loadDeviceContacts, demoContacts, type DeckContact } from './src/contacts';
+import { memoryImportApi } from './src/api/memory';
 import { colors, serif } from './src/theme';
 
 I18nManager.allowRTL(true);
 
+type Screen = { k: 'swipe' } | { k: 'review'; invited: DeckContact[] } | { k: 'list' };
+
 export default function App() {
   const [contacts, setContacts] = useState<DeckContact[] | 'denied' | null>(null);
+  const [screen, setScreen] = useState<Screen>({ k: 'swipe' });
   useEffect(() => { loadDeviceContacts().then(setContacts); }, []);
+
+  // Until Supabase is connected (TASKS F-04) the app talks to an in-memory backend that
+  // pretends the partner already invited two of the demo contacts.
+  const api = useMemo(() => {
+    const d = demoContacts();
+    return memoryImportApi([{ e164: d[2]!.e164, name: d[2]!.name }, { e164: d[0]!.e164, name: 'משפחת לוי' }]);
+  }, []);
+
   return (
     <SafeAreaView style={s.root}>
       <StatusBar style="dark" />
@@ -21,7 +34,14 @@ export default function App() {
           <Pressable style={s.btn} onPress={() => loadDeviceContacts().then(setContacts)}><Text style={s.btnText}>ניסיון נוסף</Text></Pressable>
         </View>
       )}
-      {Array.isArray(contacts) && <SwipeScreen contacts={contacts} />}
+      {Array.isArray(contacts) && screen.k === 'swipe' && <SwipeScreen contacts={contacts} onContinue={(invited) => setScreen({ k: 'review', invited })} />}
+      {screen.k === 'review' && (
+        <ImportReviewScreen
+          contacts={screen.invited.map((c) => ({ localId: c.key, displayName: c.name, phone: c.phone }))}
+          api={api} source={Platform.OS === 'android' ? 'android_contacts' : 'ios_contacts'} defaultSide="bride"
+          onBack={() => setScreen({ k: 'swipe' })} onFinished={() => setScreen({ k: 'list' })} />
+      )}
+      {screen.k === 'list' && <View style={s.center}><Text style={s.h}>רשימת המוזמנים</Text><Text style={s.muted}>המסך הבא בתכנון (M-04).</Text></View>}
     </SafeAreaView>
   );
 }

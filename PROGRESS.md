@@ -9,6 +9,12 @@ Last updated: 2026-12-13 (session 1)
 - **Mobile** Expo SDK 58 app: Swipe screen with on-device contact loading; typechecks, web export bundles, drag-to-invite and undo verified in a browser. **Never run on a real iPhone/Android or simulator** (none available in this container).
 - **Research**: docs/COMPETITOR_ANALYSIS, MARKET_RESEARCH, PROVIDER_RESEARCH, BUSINESS_MODEL, PRODUCT_STRATEGY — from web-search snippets; official pages could not be fetched; items marked UNVERIFIED.
 
+## Session 2 (2026-12-13): import flow
+- shared: paste + CSV parsers, `buildImportPlan` (defaults: link exact matches, create new, block on name conflicts).
+- DB `0004_import.sql`: `import_match` (names hidden from restricted roles) + `commit_import` (atomic, idempotent by client session UUID, links validate tenant + matching phone, both-sides → `shared`).
+- Mobile: Swipe → "המשך (N)" → ImportReviewScreen → commit. Uses `src/api/memory.ts` until Supabase exists; `src/api/supabase.ts` is written but untested.
+- Decision: hidden-name matches default to link (restricted members can't judge); couple can split later. Split/unmerge UI does not exist yet.
+
 ## Simulated / mocked
 WhatsApp, SMS (MockProvider), AI voice (deterministic Hebrew classifier, not ASR/LLM), auth (local `auth.uid()` shim), realtime (pg LISTEN/SSE instead of Supabase Realtime).
 
@@ -18,7 +24,7 @@ Supabase project · Meta WhatsApp Business account + verified number + approved 
 ## Next tasks (in order)
 1. Git remote — this repo exists only in an ephemeral container (see "Handover" below).
 2. F-04 Supabase + SEC-01 OTP → M-01 mobile navigation, create/join wedding.
-3. M-03 import commit flow (swipe → preview → merge → add_guest_group).
+3. M-05 file/paste import UI; guest split/unmerge.
 4. M-04 guest list; dashboard in mobile (port /demo).
 5. W-02 invitation studio.
 6. V-01 voice vendor bake-off (needs owner approval).
