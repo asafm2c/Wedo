@@ -8,3 +8,4 @@ export * from './templates.js';
 export * from './csv.js';
 export * from './stats.js';
 export * from './voice.js';
+export * from './swipe.js';

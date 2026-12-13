@@ -1,0 +1,26 @@
+# Tasks
+Agent names are role labels; only one real subagent (research) ran in this session.
+
+| ID | Description | Deps | Acceptance | Tests | Status | Owner |
+|---|---|---|---|---|---|---|
+| F-01 | Monorepo + TS config | – | all packages typecheck | typecheck | DONE | ATLAS |
+| F-02 | Schema + RLS + functions | F-01 | isolation suite green | db 31 | DONE | MAYA |
+| F-03 | Domain core (shared) | F-01 | spec TESTs 01-03,06-10,16,23,27,28 | shared 50 | DONE | MAYA/IRIS |
+| F-04 | Supabase project + migrations via CLI | owner approval | migrations apply on real Supabase; db tests run against it | db | TODO | ATLAS |
+| SEC-01 | Phone OTP auth (Supabase) + rate limits | F-04 | two phones log in; OTP throttled | e2e | TODO | VERA |
+| M-01 | Expo navigation (5 tabs), auth screens, create/join wedding | SEC-01 | flows work on iOS+Android dev builds | detox/maestro | TODO | NOAH |
+| M-02 | Swipe screen | F-03 | drag/buttons/undo/resume; 1,000 contacts smooth on device | deck tests + web drag | PARTIAL (web-verified only) | NOAH/LUNA |
+| M-03 | Import commit: invited contacts → add_guest_group with preview/merge UI | M-01 | TEST 01-03 end-to-end on two devices | e2e | TODO | NOAH |
+| M-04 | Guest list screen + filters + bulk actions | M-01 | spec Phase 6 | e2e | TODO | NOAH |
+| W-01 | RSVP website | F-02 | guest RSVP + change + live dashboard | e2e flow | DONE (local) | LUNA |
+| W-02 | Invitation studio + 20 templates + image/PDF import | M-01 | spec Phase 7 | visual | TODO | LUNA |
+| C-01 | Queue, campaigns, reminders, webhooks (mock) | F-02 | TESTs 09-13,18,20,21 | workers 18 | DONE | LEO |
+| C-02 | Real WhatsApp Cloud API sandbox adapter | owner account | template approved; test number receives | integration | BLOCKED (account) | LEO |
+| C-03 | Israeli SMS adapter | owner account | delivery report webhook works | integration | BLOCKED (account) | LEO |
+| V-01 | Voice vendor bake-off with real Hebrew calls (owner's own phone) | owner approval + keys | scored recordings, latency, ₪/min | manual | BLOCKED | IRIS |
+| SEC-04 | Shared rate limiter | F-04 | limits hold across instances | test | TODO | VERA |
+| SEC-05 | CSP header | W-01 | no inline-script violations | e2e | TODO | VERA |
+| SEC-07 | Provider-accept/DB-commit crash window | C-02 | documented per-provider idempotency | test | TODO | LEO |
+| SEC-08 | CI (GitHub Actions: Postgres service, tests, audit) | repo | green on PR | CI | TODO | KAI |
+| L-01 | Legal review (spam law, Amendment 13, Meta opt-in, robocalls) | – | written opinion | – | TODO (owner) | VERA |
+| B-01 | Name selection: domain/handle/trademark checks | – | 3 shortlisted names cleared | – | TODO | SOL |
